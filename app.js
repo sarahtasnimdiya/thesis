@@ -16,7 +16,7 @@ async function startCamera() {
 }
 
 function startWS() {
-  ws = new WebSocket("wss://dualtaskemotionauthentication.onrender.com/ws/predict");
+    ws = new WebSocket("wss://thesis-xcpo.onrender.com/ws/predict");
 
   ws.onopen = () => {
     console.log("✅ WebSocket connected");
