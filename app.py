@@ -21,7 +21,7 @@ except ImportError as e:
     print("🔄 Running in MediaPipe-only mode")
     TORCH_AVAILABLE = False
 
-# ------------------ CONFIG ------------------
+
 if TORCH_AVAILABLE:
     DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     EMOTION_LABELS = ['Angry','Disgust','Fear','Happy','Sad','Surprise','Neutral']
