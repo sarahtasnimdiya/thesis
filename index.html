@@ -2,211 +2,607 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Realtime Emotion + Authenticity</title>
+  <title>AI Emotion & Authenticity Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
-      background: #111;
-      color: #eee;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
-      height: 100vh;
-      margin: 0;
-      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      padding: 20px;
     }
-    .card {
-      padding: 10px;
-      background: #222;
-      border-radius: 10px;
+
+    .header {
       text-align: center;
+      margin-bottom: 30px;
     }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      background: linear-gradient(45deg, #4facfe, #00f2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: #a0aec0;
+      font-size: 1.1rem;
+      font-weight: 300;
+    }
+
+    .main-container {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      max-width: 800px;
+      width: 100%;
+    }
+
     .video-container {
       position: relative;
       display: inline-block;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      margin-bottom: 25px;
     }
+
     video, canvas {
-      border-radius: 8px;
       display: block;
+      transform: scaleX(-1);
+      border-radius: 15px;
     }
+
     canvas {
       position: absolute;
       left: 0;
       top: 0;
     }
+
     .controls {
-      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
     }
+
     button {
-      margin: 0 5px;
-      padding: 6px 12px;
+      padding: 12px 20px;
       border: none;
-      border-radius: 6px;
+      border-radius: 50px;
       cursor: pointer;
-      background: #444;
-      color: #eee;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      min-width: 90px;
+      margin: 0 5px;
     }
-    button:hover {
-      background: #666;
+
+    #startBtn {
+      background: linear-gradient(45deg, #4facfe, #00f2fe);
+      color: white;
+      box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
     }
+
+    #startBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(79, 172, 254, 0.6);
+    }
+
+    #stopBtn {
+      background: linear-gradient(45deg, #fa709a, #fee140);
+      color: white;
+      box-shadow: 0 4px 15px rgba(250, 112, 154, 0.4);
+    }
+
+    #stopBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(250, 112, 154, 0.6);
+    }
+
+    #connectBtn {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    #connectBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    #testBtn {
+      background: linear-gradient(45deg, #f093fb, #f5576c);
+      color: white;
+      box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
+    }
+
+    #testBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(240, 147, 251, 0.6);
+    }
+
+    .status-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4facfe;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
     #status {
-      margin-left: 10px;
-      font-weight: bold;
-      color: #0f0;
+      font-weight: 500;
+      font-size: 1rem;
     }
-    #predictionBox {
-      margin-top: 15px;
-      padding: 10px;
-      border-radius: 8px;
-      border: 2px solid #444;
-      background: #111;
-      width: 300px;
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .result-card {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      padding: 20px;
       text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .result-card:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .result-card h3 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: #4facfe;
+    }
+
+    .result-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .emotion-value {
+      color: #00f2fe;
+    }
+
+    .authenticity-value {
+      color: #4facfe;
+    }
+
+    .tips-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tips-card h3 {
+      color: #4facfe;
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .tips-list {
+      list-style: none;
+      color: #a0aec0;
+      line-height: 1.6;
+    }
+
+    .tips-list li {
+      margin-bottom: 8px;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .tips-list li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #4facfe;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .main-container {
+        padding: 20px;
+      }
+      
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      video, canvas {
+        width: 100%;
+        max-width: 480px;
+        height: auto;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="video-container">
-      <video id="video" autoplay playsinline width="640" height="480"></video>
-      <canvas id="overlay" width="640" height="480"></canvas>
+  <div class="header">
+    <h1>AI Emotion Detector</h1>
+    <p>Real-time emotion and authenticity analysis powered by AI</p>
+  </div>
+
+  <div class="main-container">
+    <div style="text-align: center; margin-bottom: 25px;">
+      <div class="video-container">
+        <video id="video" autoplay playsinline width="640" height="480"></video>
+        <canvas id="overlay" width="640" height="480"></canvas>
+      </div>
     </div>
+
     <div class="controls">
-      <button id="startBtn">Start</button>
-      <button id="stopBtn">Stop</button>
-      <span id="status">Idle</span>
+      <button id="startBtn">📷 Start Camera</button>
+      <button id="connectBtn">🔗 Connect Server</button>
+      <button id="testBtn">🧪 Test Frame</button>
+      <button id="stopBtn">⏹ Stop</button>
+      <div class="status-container">
+        <div class="status-dot"></div>
+        <span id="status">Ready to start</span>
+      </div>
     </div>
-    <!-- 👇 Predictions -->
-    <div id="predictionBox">
-      <p><strong>Emotion:</strong> <span id="emotion">N/A</span></p>
-      <p><strong>Authenticity:</strong> <span id="authenticity">N/A</span></p>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <h3>🎭 Emotion</h3>
+        <div class="result-value emotion-value" id="emotion">Not detected</div>
+      </div>
+      <div class="result-card">
+        <h3>🔍 Authenticity</h3>
+        <div class="result-value authenticity-value" id="authenticity">Not detected</div>
+      </div>
+      <div class="result-card">
+        <h3>📊 Confidence</h3>
+        <div class="result-value" style="color: #fee140;" id="confidence">0%</div>
+      </div>
     </div>
-    
-    <!-- 👇 Tips for better face detection -->
-    <div style="margin-top: 15px; padding: 10px; background: #333; border-radius: 8px; width: 300px; font-size: 12px; color: #ccc;">
-      <strong>Tips for better face detection:</strong><br>
-      • Ensure good lighting on your face<br>
-      • Face the camera directly<br>
-      • Keep your face within the camera frame<br>
-      • Avoid shadows or backlighting
+
+    <div class="tips-card" style="margin-bottom: 25px;">
+      <h3>📝 Activity Log</h3>
+      <div id="logs" style="background: rgba(0,0,0,0.3); border-radius: 10px; padding: 15px; height: 200px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #a0aec0; line-height: 1.4;"></div>
+    </div>
+
+    <div class="tips-card">
+      <h3>💡 Tips for Best Results</h3>
+      <ul class="tips-list">
+        <li>Ensure good lighting on your face</li>
+        <li>Face the camera directly</li>
+        <li>Keep your face within the camera frame</li>
+        <li>Avoid shadows or backlighting</li>
+        <li>Stay still for more accurate detection</li>
+      </ul>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; padding: 15px; color: #a0aec0; font-size: 0.9rem; font-style: italic;">
+      Developed by <span style="color: #4facfe; font-weight: 500;">Sarah Tasnim Diya</span>
     </div>
   </div>
 
   <script>
+    // Configuration - Automatically detect environment
+    const CONFIG = {
+      WEBSOCKET_URL: (() => {
+        const host = window.location.host;
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        
+        if (host.includes('localhost') || host.includes('127.0.0.1')) {
+          return "ws://localhost:8000/ws/predict";
+        }
+        
+        if (host.includes('render.com')) {
+          return "wss://thesis-xcpo.onrender.com/ws/predict";
+        }
+        
+        return `${protocol}//${host.split(':')[0]}:8000/ws/predict`;
+      })()
+    };
+
+    // DOM Elements
     const video = document.getElementById("video");
     const overlay = document.getElementById("overlay");
     const ctx = overlay.getContext("2d");
-
     const startBtn = document.getElementById("startBtn");
+    const connectBtn = document.getElementById("connectBtn");
+    const testBtn = document.getElementById("testBtn");
     const stopBtn = document.getElementById("stopBtn");
     const statusText = document.getElementById("status");
-
     const emotionEl = document.getElementById("emotion");
     const authEl = document.getElementById("authenticity");
+    const confidenceEl = document.getElementById("confidence");
+    const logsEl = document.getElementById("logs");
 
-    let stream, ws, sending = false;
+    // State
+    let stream, ws, sending = false, streaming = false;
 
+    // Logging function
+    function log(message) {
+      const timestamp = new Date().toLocaleTimeString();
+      logsEl.innerHTML += `[${timestamp}] ${message}<br>`;
+      logsEl.scrollTop = logsEl.scrollHeight;
+      console.log(message);
+    }
+
+    // Update status with color coding
+    function updateStatus(message, color = "#4facfe") {
+      statusText.textContent = message;
+      statusText.style.color = color;
+      log(`STATUS: ${message}`);
+    }
+
+    // Clear all results
+    function clearResults() {
+      emotionEl.textContent = "Not detected";
+      authEl.textContent = "Not detected";
+      confidenceEl.textContent = "0%";
+      ctx.clearRect(0, 0, overlay.width, overlay.height);
+    }
+
+    // Start camera
     async function startCamera() {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+        log('🔷 Requesting camera access...');
+        stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { width: 640, height: 480 } 
+        });
+        
         video.srcObject = stream;
-        statusText.textContent = "Camera On";
-        statusText.style.color = "#0f0";
+        
+        video.onloadedmetadata = () => {
+          log(`✅ Camera loaded: ${video.videoWidth}x${video.videoHeight}`);
+          updateStatus('Camera is active', "#00f2fe");
+        };
+        
       } catch (err) {
-        console.error("Camera error:", err);
-        statusText.textContent = "Camera Error";
-        statusText.style.color = "red";
+        log(`❌ Camera error: ${err.message}`);
+        updateStatus('Camera access denied', "#fa709a");
       }
     }
 
-    function startWS() {
-      ws = new WebSocket("wss://dualtaskemotionauthentication.onrender.com/ws/predict");
-
+    // Connect to WebSocket
+    function connectWebSocket() {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        log('⚠️ WebSocket already connected');
+        return;
+      }
+      
+      log('🔷 Connecting to server...');
+      updateStatus('Connecting to server...', "#fee140");
+      
+      ws = new WebSocket(CONFIG.WEBSOCKET_URL);
+      
       ws.onopen = () => {
-        console.log("✅ WebSocket connected");
-        statusText.textContent = "Connected";
+        log('✅ WebSocket connected successfully');
+        updateStatus('Connected & ready to analyze', "#00f2fe");
       };
-
-      ws.onclose = () => {
-        console.log("❌ WebSocket disconnected");
-        statusText.textContent = "Disconnected";
-        sending = false;
+      
+      ws.onclose = (event) => {
+        log(`❌ WebSocket closed: ${event.code} ${event.reason}`);
+        updateStatus('Disconnected from server', "#fa709a");
+        streaming = false;
       };
-
-      ws.onerror = (err) => {
-        console.error("WebSocket error:", err);
-        statusText.textContent = "Error";
+      
+      ws.onerror = (error) => {
+        log(`❌ WebSocket error: ${error}`);
+        updateStatus('Server connection error', "#fa709a");
       };
-
-      ws.onmessage = (ev) => {
+      
+      ws.onmessage = (event) => {
         try {
-          const data = JSON.parse(ev.data);
+          const data = JSON.parse(event.data);
+          
           if (data.error) {
-            console.warn("⚠️ Backend:", data.error);
-            statusText.textContent = data.error;
-            statusText.style.color = "orange";
-            // Clear previous predictions when no face is detected
-            emotionEl.textContent = "N/A";
-            authEl.textContent = "N/A";
+            log(`⚠️ Server: ${data.error}`);
+            updateStatus('Looking for face...', "#fee140");
+            clearResults();
             return;
           }
-          drawOverlay(data);
-
-          // Update prediction box
-          emotionEl.textContent = `${data.emotion.label} (${(data.emotion.score*100).toFixed(1)}%)`;
-          authEl.textContent = `${data.authenticity.label} (${(data.authenticity.genuine_prob*100).toFixed(1)}%)`;
           
-          // Update status to show successful detection
-          statusText.textContent = "Face Detected & Analyzing";
-          statusText.style.color = "#0f0";
-
+          log(`✅ Face detection successful!`);
+          
+          // Update all result displays
+          const emotionScore = (data.emotion.score * 100).toFixed(1);
+          const authScore = (data.authenticity.genuine_prob * 100).toFixed(1);
+          const detectionConf = (data.detection_confidence * 100).toFixed(1);
+          
+          emotionEl.textContent = `${data.emotion.label} (${emotionScore}%)`;
+          authEl.textContent = `${data.authenticity.label} (${authScore}%)`;
+          confidenceEl.textContent = `${detectionConf}%`;
+          
+          // Draw enhanced face box
+          if (data.face_box) {
+            drawFaceBox(data.face_box);
+            updateStatus(`Face detected: ${data.emotion.label}`, "#00f2fe");
+            log(`📊 Emotion: ${data.emotion.label} (${emotionScore}%), Authenticity: ${data.authenticity.label} (${authScore}%)`);
+          }
+          
         } catch (e) {
-          console.error("Parse error:", e);
-          statusText.textContent = "Data Parse Error";
-          statusText.style.color = "red";
+          log(`❌ Parse error: ${e.message}`);
+          updateStatus('Data processing error', "#fa709a");
         }
       };
     }
 
-    function capture() {
-      const c = document.createElement("canvas");
-      c.width = video.videoWidth;
-      c.height = video.videoHeight;
-      c.getContext("2d").drawImage(video, 0, 0);
-      return c.toDataURL("image/jpeg", 0.7);
-    }
-
-    async function loop() {
-      while (sending && ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ image: capture() }));
-        await new Promise(r => setTimeout(r, 200)); // ~5 fps
-      }
-    }
-
-    function drawOverlay(r) {
+    // Enhanced face box drawing
+    function drawFaceBox(box) {
       ctx.clearRect(0, 0, overlay.width, overlay.height);
+      ctx.save();
+      
+      // Flip coordinates for mirrored video
+      ctx.scale(-1, 1);
+      ctx.translate(-overlay.width, 0);
+      
+      const { x, y, w, h } = box;
+      
+      // Draw main face box with gradient
+      const gradient = ctx.createLinearGradient(x, y, x + w, y + h);
+      gradient.addColorStop(0, '#4facfe');
+      gradient.addColorStop(1, '#00f2fe');
+      
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, w, h);
+      
+      // Draw corner accents
+      const cornerLength = 20;
+      ctx.strokeStyle = '#00f2fe';
+      ctx.lineWidth = 4;
+      
+      // Four corners
+      [
+        [[x, y + cornerLength], [x, y], [x + cornerLength, y]],
+        [[x + w - cornerLength, y], [x + w, y], [x + w, y + cornerLength]],
+        [[x, y + h - cornerLength], [x, y + h], [x + cornerLength, y + h]],
+        [[x + w - cornerLength, y + h], [x + w, y + h], [x + w, y + h - cornerLength]]
+      ].forEach(points => {
+        ctx.beginPath();
+        ctx.moveTo(points[0][0], points[0][1]);
+        ctx.lineTo(points[1][0], points[1][1]);
+        ctx.lineTo(points[2][0], points[2][1]);
+        ctx.stroke();
+      });
+      
+      ctx.restore();
+    }
 
-      // ✅ Draw face box if available
-      if (r.face_box) {
-        ctx.strokeStyle = "lime"; // green box
-        ctx.lineWidth = 3;
-        ctx.strokeRect(r.face_box.x, r.face_box.y, r.face_box.w, r.face_box.h);
+    // Capture frame from video
+    function captureFrame() {
+      if (!video || !video.videoWidth) {
+        log('❌ No video available to capture');
+        return null;
+      }
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      
+      // Flip the image horizontally
+      ctx.scale(-1, 1);
+      ctx.translate(-canvas.width, 0);
+      ctx.drawImage(video, 0, 0);
+      
+      return canvas.toDataURL('image/jpeg', 0.7);
+    }
+
+    // Send test frame
+    function sendTestFrame() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log('❌ WebSocket not connected');
+        updateStatus('Please connect to server first', "#fa709a");
+        return;
+      }
+      
+      const dataURL = captureFrame();
+      if (!dataURL) return;
+      
+      log('🔷 Sending frame for analysis...');
+      updateStatus('Processing frame...', "#fee140");
+      ws.send(JSON.stringify({ image: dataURL }));
+    }
+
+    // Auto streaming loop
+    async function streamingLoop() {
+      while (streaming && ws && ws.readyState === WebSocket.OPEN) {
+        sendTestFrame();
+        await new Promise(r => setTimeout(r, 200)); // 5 FPS
       }
     }
 
-    startBtn.onclick = async () => {
-      await startCamera();
-      startWS();
-      sending = true;
-      loop();
-      statusText.textContent = "Streaming";
-    };
+    // Start auto streaming
+    function startStreaming() {
+      if (!video || !ws || ws.readyState !== WebSocket.OPEN) {
+        log('❌ Camera or WebSocket not ready');
+        updateStatus('Please start camera and connect first', "#fa709a");
+        return;
+      }
+      
+      streaming = true;
+      streamingLoop();
+      updateStatus('Auto-streaming active...', "#00f2fe");
+      log('🔄 Started continuous analysis');
+    }
 
-    stopBtn.onclick = () => {
-      sending = false;
-      if (ws) ws.close();
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      statusText.textContent = "Stopped";
-    };
+    // Stop everything
+    function stopAll() {
+      log('🔷 Stopping all processes...');
+      streaming = false;
+      
+      if (ws) {
+        ws.close();
+        ws = null;
+      }
+      
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      
+      if (video) {
+        video.srcObject = null;
+      }
+      
+      clearResults();
+      updateStatus('All processes stopped', "#fa709a");
+    }
+
+    // Event listeners
+    startBtn.onclick = startCamera;
+    connectBtn.onclick = connectWebSocket;
+    testBtn.onclick = sendTestFrame;
+    stopBtn.onclick = stopAll;
+
+    // Auto-start logging
+    setTimeout(() => {
+      log('🚀 AI Emotion Detector initialized');
+      log('💡 Tip: Start camera → Connect server → Test frame');
+    }, 100);
   </script>
 </body>
 </html>
