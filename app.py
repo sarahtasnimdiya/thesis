@@ -76,7 +76,7 @@ async def load_model():
     if TORCH_AVAILABLE:
         try:
             model = MultiTaskEffNetB0(num_emotions=len(EMOTION_LABELS))
-            weights_path = "./weights/final_multitask_model90.pth"
+            weights_path = "./weights/best_multitask_model 90.pth"
             
             if os.path.exists(weights_path):
                 state = torch.load(weights_path, map_location=DEVICE)
